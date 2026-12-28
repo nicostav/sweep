@@ -7,7 +7,7 @@
 
 BINARY   := bin/sweep
 IMAGE    := sweep-build:local
-GO_IMG   := golang:1.23-alpine
+GO_IMG   := golang:1.27-alpine
 PLATFORM ?=
 # Extra docker build args, e.g. for restricted networks:
 #   make build BUILD_ARGS='--build-arg GOPROXY=https://goproxy.internal --build-arg GOSUMDB=off'

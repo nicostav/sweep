@@ -27,7 +27,7 @@ jobs:
 
       - uses: actions/setup-go@v5
         with:
-          go-version: "1.23"
+          go-version: "1.27"
 
       - name: Embedded policy matches policy.yaml
         run: |
@@ -48,7 +48,7 @@ jobs:
 
       - uses: actions/setup-go@v5
         with:
-          go-version: "1.23"
+          go-version: "1.27"
 
       - name: Sync embedded policy
         run: cp policy.yaml internal/finding/policy.default.yaml
@@ -66,11 +66,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Newest stable Go: govulncheck then also reports standard library
-      # advisories against a supported toolchain.
       - uses: actions/setup-go@v5
         with:
-          go-version: stable
+          go-version: "1.27"
 
       - name: Sync embedded policy
         run: cp policy.yaml internal/finding/policy.default.yaml

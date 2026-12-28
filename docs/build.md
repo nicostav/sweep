@@ -4,7 +4,7 @@
 the host needs nothing but Docker and make.
 
 ```sh
-make            # compiles inside golang:1.23-alpine, exports ./bin/sweep
+make            # compiles inside golang:1.27-alpine, exports ./bin/sweep
 ```
 
 `make build` compiles in the container and copies the binary out via
@@ -22,7 +22,7 @@ make run CMD="doctor --help" # build, then run the binary
 make clean                  # remove ./bin
 ```
 
-`vet` and `fmt` run the Go toolchain from the `golang:1.23-alpine` image, so
+`vet` and `fmt` run the Go toolchain from the `golang:1.27-alpine` image, so
 even linting needs no Go installation on the host. The only dependency is
 `charmbracelet/huh` (TUI) plus its transitive tree, pinned in
 `go.mod`/`go.sum`.
@@ -59,7 +59,7 @@ GitHub Actions (`.github/workflows/`):
 - `ci.yml` — on pushes to `main`, pull requests, manual dispatch and as a
   reusable workflow. Three parallel jobs: `lint` (embedded policy in sync
   with `policy.yaml`, gofmt, `go vet`), `test` (`go test`, `go build`) and
-  `security` (`govulncheck` on the newest stable Go). A weekly schedule
+  `security` (`govulncheck`). A weekly schedule
   (Mondays 06:00 UTC) runs only `security`.
 - `release.yml` — on a pushed tag `vX.Y.Z`: calls `ci.yml`, then builds
   linux/amd64 and linux/arm64 binaries with the version stamped in, writes

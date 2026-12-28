@@ -2,7 +2,7 @@
 
 # Build stage: compiles the sweep binary inside the container. The host
 # needs nothing except Docker - no Go toolchain.
-FROM golang:1.23-alpine AS build
+FROM golang:1.27-alpine AS build
 
 # Optional module-fetching overrides for restricted networks, e.g.:
 #   docker buildx build --build-arg GOPROXY=https://goproxy.internal --build-arg GOSUMDB=off .

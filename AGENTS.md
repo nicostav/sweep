@@ -5,7 +5,7 @@ sslscan orchestrated into per-run JSON findings.
 
 ## Build & tooling
 
-- **Docker-only builds**: `make` compiles inside `golang:1.23-alpine` and
+- **Docker-only builds**: `make` compiles inside `golang:1.27-alpine` and
   exports the binary to `./bin/sweep`. The host needs only Docker + make.
 - In docker-in-docker environments without bridge/veth support, `make build`
   auto-detects it and uses the host-network builder `sweep-hostnet`.
