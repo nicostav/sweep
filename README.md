@@ -1,9 +1,8 @@
 # sweep
 
-Security assessment pipeline as one static Go binary: nmap port and service
-scans plus testssl.sh/sslscan TLS checks, collected into per-run JSON
-findings. Made for auditors who need a repeatable, scriptable scan of one
-or more targets; every run writes its own engagement directory.
+sweep runs the scanning part of a security assessment: nmap, testssl.sh,
+sslscan and nikto against one or more domains, with the results collected as
+findings mapped to common benchmarks such as ASVS and PCI DSS.
 
 ![sweep demo](assets/demo.gif)
 
