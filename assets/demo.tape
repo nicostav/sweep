@@ -1,5 +1,15 @@
-# Demo tape for the README preview: sweep's interactive flow against
-# testssl.sh. Render from the repo root with:  vhs assets/demo.tape
+# Demo tape for the README preview: the interactive setup form, then the
+# findings of a stored run. Render from the repo root with:
+#
+#     make && vhs assets/demo.tape
+#
+# The shell runs in a throwaway user+network namespace (unshare -rn) so the
+# form only lists `lo` instead of the recording host's interfaces and
+# addresses; being "root" there also skips the not-root warning.
+#
+# The scan itself is not shown (minutes, needs a live target). assets/demo-run
+# holds the findings of a real run against a deliberately weak local TLS
+# server (nginx with TLS 1.0/1.1 enabled), so the report is deterministic.
 Output assets/demo.gif
 Set Theme "Dracula"
 Set Width 1000
@@ -9,53 +19,41 @@ Set TypingSpeed 30ms
 Set Framerate 24
 Set PlaybackSpeed 1
 
-Type "cd bin"
+Hide
+Type 'export PATH="$PWD/bin:$PATH"'
+Enter
+Type "exec unshare -rn sh -c 'ip link set lo up; exec bash'"
 Enter
 Sleep 0.5s
-Type "./sweep --help"
+Type 'export PS1="> "'
 Enter
-Sleep 1.2s
-
 Type "clear"
 Enter
-Sleep 0.4s
+Show
 
-# Start the interactive flow, prefilled for the testssl.sh target; the
-# engagement root points at a scratch dir so the demo is self-contained.
-Type "./sweep --customer testssl --domain testssl.sh --root /tmp/sweep-demo"
+# Interactive flow, prefilled from flags.
+Type "sweep --customer acme --domain app.example.com"
 Enter
 Sleep 1.5s
 
-# Root warning: pick "Continue without root" (second option).
-Down
-Sleep 0.3s
+# Page 1 (general): accept the prefilled values.
 Enter
-Sleep 1.2s
+Enter
+Enter
+Enter
+Sleep 0.5s
 
-# Page 1 (general): customer, domain(s), port, network label -> page 2.
-Enter
-Sleep 0.25s
-Enter
-Sleep 0.25s
-Enter
-Sleep 0.25s
-Enter
-Sleep 0.8s
-
-# Page 2 (scan settings): interface, stages (defaults), min/max rate.
-Enter
-Sleep 0.4s
-Enter
-Sleep 0.4s
-Enter
-Sleep 0.25s
-Enter
-Sleep 1.5s
-
-# DNS resolves testssl.sh; answer the IPv6 confirm (default: no).
-Enter
-Sleep 2.5s
-
-# Preflight + scan start; abort cleanly with Ctrl+C.
+# Page 2 (scan settings): linger on the stage selection, then stop before
+# the scan would start.
+Sleep 2s
 Ctrl+C
-Sleep 1s
+Sleep 0.3s
+Hide
+Type "clear"
+Enter
+Show
+
+# Findings of a finished run.
+Type "sweep report --run assets/demo-run --json /tmp/sweep-demo-report.json"
+Enter
+Sleep 4.5s

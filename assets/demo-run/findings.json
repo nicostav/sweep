@@ -1,0 +1,85 @@
+{
+  "run": {
+    "run_id": "261228-110220",
+    "customer": "acme",
+    "domains": [
+      "app.example.com"
+    ],
+    "addresses": [
+      "127.0.0.1"
+    ],
+    "started_at": "2026-12-28T11:02:20.77661368Z",
+    "finished_at": "2026-12-28T11:02:38.392621608Z"
+  },
+  "counts": {
+    "high": 2,
+    "info": 3
+  },
+  "findings": [
+    {
+      "run_id": "261228-110220",
+      "time": "2026-12-28T11:02:21.372563244Z",
+      "customer": "acme",
+      "target": "127.0.0.1",
+      "tool": "nmap",
+      "scan": "syn",
+      "severity": "info",
+      "id": "tcp-port-443",
+      "title": "tcp/443 open (https)",
+      "benchmark": "CIS Controls v8.1 4.1 (asset inventory); internal attack-surface map"
+    },
+    {
+      "run_id": "261228-110220",
+      "time": "2026-12-28T11:02:38.266119603Z",
+      "customer": "acme",
+      "target": "127.0.0.1",
+      "tool": "nmap",
+      "scan": "deep",
+      "severity": "info",
+      "id": "tcp-port-443",
+      "title": "tcp/443 open (http nginx 1.31.11)",
+      "benchmark": "CIS Controls v8.1 4.1 (asset inventory); internal attack-surface map"
+    },
+    {
+      "run_id": "261228-110220",
+      "time": "2026-12-28T11:02:38.392579079Z",
+      "customer": "acme",
+      "target": "127.0.0.1",
+      "tool": "sslscan",
+      "scan": "ssl-p443",
+      "severity": "high",
+      "id": "legacy-protocol",
+      "title": "TLSv1.0 enabled",
+      "detail": "legacy SSL/TLS protocol version is enabled",
+      "source_file": "/work/runs/261228-110220/raw/sslscan-app.example.com-p443.xml",
+      "benchmark": "ASVS 5.0 12.1.1; BSI TR-02102-2 §3.2.1; PCI DSS v4.0 4.2.1"
+    },
+    {
+      "run_id": "261228-110220",
+      "time": "2026-12-28T11:02:38.392600709Z",
+      "customer": "acme",
+      "target": "127.0.0.1",
+      "tool": "sslscan",
+      "scan": "ssl-p443",
+      "severity": "high",
+      "id": "legacy-protocol",
+      "title": "TLSv1.1 enabled",
+      "detail": "legacy SSL/TLS protocol version is enabled",
+      "source_file": "/work/runs/261228-110220/raw/sslscan-app.example.com-p443.xml",
+      "benchmark": "ASVS 5.0 12.1.1; BSI TR-02102-2 §3.2.1; PCI DSS v4.0 4.2.1"
+    },
+    {
+      "run_id": "261228-110220",
+      "time": "2026-12-28T11:02:38.392608574Z",
+      "customer": "acme",
+      "target": "127.0.0.1",
+      "tool": "sslscan",
+      "scan": "ssl-p443",
+      "severity": "info",
+      "id": "accepted-ciphers",
+      "title": "44 accepted ciphers",
+      "source_file": "/work/runs/261228-110220/raw/sslscan-app.example.com-p443.xml",
+      "benchmark": "ASVS 5.0 12.1.2"
+    }
+  ]
+}
