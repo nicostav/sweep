@@ -10,6 +10,13 @@ GitHub release whose notes are that section (see `docs/build.md`).
 
 ## [Unreleased]
 
+### Fixed
+
+- sslscan 2.x results were ignored: its XML (`<ssltest>` / `<protocol>`)
+  was not parsed, so legacy protocols (SSLv2/3, TLS 1.0/1.1), Heartbleed and
+  the accepted-cipher count were never reported. Both the 2.x and the older
+  schema are parsed now.
+
 ### Changed
 
 - Go toolchain updated from 1.23 to 1.27 (build image, CI, `go.mod`). This
