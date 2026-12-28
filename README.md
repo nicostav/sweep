@@ -12,7 +12,7 @@ Only Docker and make are needed on the build host — the Go toolchain runs
 inside the build container:
 
 ```sh
-git clone <repo-url> sweep && cd sweep
+git clone https://github.com/nicostav/sweep.git && cd sweep
 make                # binary lands in ./bin/sweep
 ```
 
