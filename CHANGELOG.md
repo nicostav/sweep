@@ -12,6 +12,8 @@ GitHub release whose notes are that section (see `docs/build.md`).
 
 ### Changed
 
+- Go toolchain updated from 1.23 to 1.27 (build image, CI, `go.mod`). This
+  clears the standard library `net` advisories that affected 1.23 builds.
 - CI and release pipelines moved from Woodpecker to GitHub Actions.
   Release notes are now taken from this changelog.
 

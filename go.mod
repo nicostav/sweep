@@ -1,6 +1,6 @@
 module sweep
 
-go 1.22
+go 1.27
 
 require (
 	github.com/charmbracelet/huh v0.6.0
