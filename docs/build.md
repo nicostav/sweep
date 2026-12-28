@@ -56,11 +56,17 @@ Linux box that has the scan tools installed.
 
 GitHub Actions (`.github/workflows/`):
 
-- `ci.yml` — on pushes to `main` and pull requests: gofmt, `go vet`,
-  `go test`, then static linux/amd64 and linux/arm64 builds as artifacts.
-- `release.yml` — on a pushed tag `vX.Y.Z`: runs the same checks, builds both
-  binaries with the version stamped in, writes `SHA256SUMS` and creates a
-  GitHub release. Tags containing `-` (e.g. `v0.3.0-rc1`) are pre-releases.
+- `ci.yml` — on pushes to `main`, pull requests, manual dispatch and as a
+  reusable workflow. Three parallel jobs: `lint` (embedded policy in sync
+  with `policy.yaml`, gofmt, `go vet`), `test` (`go test`, `go build`) and
+  `security` (`govulncheck` on the newest stable Go). A weekly schedule
+  (Mondays 06:00 UTC) runs only `security`.
+- `release.yml` — on a pushed tag `vX.Y.Z`: calls `ci.yml`, then builds
+  linux/amd64 and linux/arm64 binaries with the version stamped in, writes
+  `SHA256SUMS` and creates a GitHub release. Tags containing `-` (e.g.
+  `v0.3.0-rc1`) are pre-releases. A failing check, including a new
+  vulnerability advisory, blocks the release.
+- `dependabot.yml` — weekly updates for Go modules and Actions versions.
 
 Release notes come from `CHANGELOG.md`. To release:
 
