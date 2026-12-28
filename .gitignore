@@ -1,0 +1,15 @@
+# Build output (exported by `make build`)
+/bin/
+/.builds/
+
+# Engagement data: per-run output and findings may be sensitive,
+# never commit them (mirrors .dockerignore)
+/engagement.json
+/runs/
+*.zip
+
+# Toolchain / editor / OS noise
+*.swp
+.DS_Store
+.idea/
+.vscode/

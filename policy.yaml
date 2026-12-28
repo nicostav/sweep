@@ -1,0 +1,238 @@
+# sweep findings policy — user-editable, SINGLE SOURCE OF TRUTH.
+#
+# `make build` copies this file over internal/finding/policy.default.yaml,
+# which go:embed compiles into the binary. At runtime sweep picks up
+# ./policy.yaml automatically; --policy <path> selects another file;
+# `sweep policy [--validate|--init|--file]` inspects the effective policy.
+#
+# Every rule is one test case:
+#   id        finding id from the tool (testssl.sh check id, sslscan id,
+#             nmap "tcp-port-*"/"udp-port-*", sweep's "cbc-ciphers-supported")
+#             — exact match or glob ("cipher-*"). FIRST MATCH WINS.
+#   enabled   false = never stored as a finding
+#   severity  overrides the tool-reported severity (info|low|medium|high|critical)
+#   benchmark compliance mapping, copied onto every matching finding so
+#             findings.json / console output carry it
+#   verify    how the test case is verified (which tool check proves it)
+#
+# Benchmarks used: OWASP ASVS 5.0 (V11 Cryptography, V12 Secure Communication),
+# BSI TR-02102-2 (TLS), PCI DSS v4.0, OWASP Top 10 2021, CIS Controls v8.1,
+# Mozilla Server Side TLS, OWASP TLS Cheat Sheet.
+version: 1
+
+defaults:
+  min_severity: info
+
+rules:
+  # ------------------------------------------------------------------
+  # 1. TLS protocol versions — only TLS 1.2/1.3 may be offered
+  #    ASVS 5.0 12.1.1 (L1), BSI TR-02102-2 §3.2.1, PCI DSS v4.0 4.2.1,
+  #    OWASP Top 10 2021 A02, CIS v8.1 3.10, Mozilla "modern" profile
+  # ------------------------------------------------------------------
+  - id: SSLv2
+    enabled: true
+    severity: critical
+    benchmark: "ASVS 5.0 12.1.1; BSI TR-02102-2 §3.2.1; PCI DSS v4.0 4.2.1; OWASP Top10-2021 A02; Mozilla modern"
+    verify: "testssl.sh protocol check 'SSLv2' reports SSLv2 as offered"
+  - id: SSLv3
+    enabled: true
+    severity: critical
+    benchmark: "ASVS 5.0 12.1.1; BSI TR-02102-2 §3.2.1; PCI DSS v4.0 4.2.1; OWASP Top10-2021 A02 (POODLE CVE-2014-3566)"
+    verify: "testssl.sh protocol check 'SSLv3' reports SSLv3 as offered"
+  - id: TLS1
+    enabled: true
+    severity: high
+    benchmark: "ASVS 5.0 12.1.1; BSI TR-02102-2 §3.2.1; PCI DSS v4.0 4.2.1; OWASP Top10-2021 A02 (BEAST CVE-2011-3389)"
+    verify: "testssl.sh protocol check 'TLS1' reports TLS 1.0 as offered"
+  - id: TLS1_1
+    enabled: true
+    severity: high
+    benchmark: "ASVS 5.0 12.1.1; BSI TR-02102-2 §3.2.1; PCI DSS v4.0 4.2.1; OWASP Top10-2021 A02"
+    verify: "testssl.sh protocol check 'TLS1_1' reports TLS 1.1 as offered"
+  # sslscan emits one 'legacy-protocol' finding per enabled legacy version
+  - id: legacy-protocol
+    enabled: true
+    severity: high
+    benchmark: "ASVS 5.0 12.1.1; BSI TR-02102-2 §3.2.1; PCI DSS v4.0 4.2.1"
+    verify: "sslscan --iana-names reports SSLv2/SSLv3/TLSv1.0/TLSv1.1 enabled"
+
+  # ------------------------------------------------------------------
+  # 2. Known TLS protocol vulnerabilities
+  #    ASVS 5.0 12.1.2 / 11.2.5 (fail securely, no padding oracles),
+  #    BSI TR-02102-2, OWASP Top10-2021 A02
+  # ------------------------------------------------------------------
+  - id: heartbleed
+    enabled: true
+    severity: critical
+    benchmark: "ASVS 5.0 11.2.5; OWASP Top10-2021 A02; CVE-2014-0160"
+    verify: "testssl.sh check 'heartbleed' (also sslscan <heartbleed vulnerable=true>)"
+  - id: POODLE_SSLv3
+    enabled: true
+    severity: critical
+    benchmark: "ASVS 5.0 12.1.1; OWASP Top10-2021 A02; CVE-2014-3566"
+    verify: "testssl.sh check 'POODLE_SSLv3'"
+  - id: CCS
+    enabled: true
+    severity: high
+    benchmark: "ASVS 5.0 11.2.5; OWASP Top10-2021 A02; CVE-2014-0224 (OpenSSL CCS injection)"
+    verify: "testssl.sh check 'CCS'"
+  - id: ticketbleed
+    enabled: true
+    severity: high
+    benchmark: "OWASP Top10-2021 A02; CVE-2016-9244"
+    verify: "testssl.sh check 'ticketbleed' (session ticket memory disclosure)"
+  - id: robot
+    enabled: true
+    severity: high
+    benchmark: "ASVS 5.0 11.6.2; OWASP Top10-2021 A02; CVE-2017-13099 (ROBOT)"
+    verify: "testssl.sh check 'robot' (Bleichenbacher oracle)"
+  - id: POODLE_TLS
+    enabled: true
+    severity: high
+    benchmark: "ASVS 5.0 11.2.5; OWASP Top10-2021 A02; CVE-2014-3566"
+    verify: "testssl.sh check 'POODLE_TLS'"
+  - id: DROWN
+    enabled: true
+    severity: high
+    benchmark: "OWASP Top10-2021 A02; CVE-2016-0800 (cross-protocol SSLv2)"
+    verify: "testssl.sh check 'DROWN' (server key reused with SSLv2-enabled service)"
+  - id: DROWN_hint
+    enabled: true
+    severity: low
+    benchmark: "OWASP Top10-2021 A02; CVE-2016-0800"
+    verify: "testssl.sh check 'DROWN_hint' (key may be exported/reused)"
+  - id: LOGJAM
+    enabled: true
+    severity: high
+    benchmark: "ASVS 5.0 11.6.2; OWASP Top10-2021 A02; CVE-2015-0204 (Logjam, export-grade DH)"
+    verify: "testssl.sh check 'LOGJAM' (server accepts export-grade DH)"
+  - id: LOGJAM-common_primes
+    enabled: true
+    severity: medium
+    benchmark: "ASVS 5.0 11.6.2; CVE-2015-4000"
+    verify: "testssl.sh check 'LOGJAM-common_primes' (shared 512-bit prime)"
+  - id: FREAK
+    enabled: true
+    severity: critical
+    benchmark: "ASVS 5.0 11.6.2; OWASP Top10-2021 A02; CVE-2015-0204 (FREAK factoring)"
+    verify: "testssl.sh check 'FREAK' (export RSA accepted)"
+  - id: CRIME_TLS
+    enabled: true
+    severity: high
+    benchmark: "ASVS 5.0 11.2.5; OWASP Top10-2021 A02; CVE-2012-4929"
+    verify: "testssl.sh check 'CRIME_TLS' (TLS compression enabled)"
+  - id: BREACH
+    enabled: true
+    severity: medium
+    benchmark: "ASVS 5.0 11.2.5; OWASP Top10-2021 A02; CVE-2013-3587"
+    verify: "testssl.sh check 'BREACH' (HTTP compression + reflected input)"
+  - id: BEAST
+    enabled: true
+    severity: medium
+    benchmark: "ASVS 5.0 12.1.1; OWASP Top10-2021 A02; CVE-2011-3389"
+    verify: "testssl.sh check 'BEAST' (TLS 1.0 CBC record splitting)"
+  - id: BEAST_CBC_TLS1
+    enabled: true
+    severity: medium
+    benchmark: "ASVS 5.0 12.1.1; CVE-2011-3389"
+    verify: "testssl.sh check 'BEAST_CBC_TLS1'"
+  - id: LUCKY13
+    enabled: true
+    severity: medium
+    benchmark: "ASVS 5.0 11.2.5; OWASP Top10-2021 A02; CVE-2013-0169"
+    verify: "testssl.sh check 'LUCKY13' (CBC padding oracle in TLS)"
+  - id: SWEET32
+    enabled: true
+    severity: high
+    benchmark: "ASVS 5.0 11.3.2; BSI TR-02102-2 §3.2.2 (3DES removed); CVE-2016-2183"
+    verify: "testssl.sh check 'SWEET32' (64-bit block cipher 3DES offered)"
+  - id: secure_renego
+    enabled: true
+    severity: high
+    benchmark: "ASVS 5.0 12.1.2; OWASP Top10-2021 A02; CVE-2009-3555"
+    verify: "testssl.sh check 'secure_renego' (insecure renegotiation accepted)"
+  - id: fallback_SCSV
+    enabled: true
+    severity: high
+    benchmark: "RFC 7507; OWASP TLS Cheat Sheet"
+    verify: "testssl.sh check 'fallback_SCSV' reported vulnerable when TLS_FALLBACK_SCSV is NOT supported"
+
+  # ------------------------------------------------------------------
+  # 3. Cipher suite policy & forward secrecy
+  #    ASVS 5.0 12.1.2 (L2: recommended suites; L3: PFS mandatory),
+  #    11.3.1/11.3.2 (no ECB/weak padding, only approved ciphers like AES-GCM),
+  #    BSI TR-02102-2 §3.2.2/§3.2.3, Mozilla intermediate/modern
+  # ------------------------------------------------------------------
+  - id: PFS
+    enabled: true
+    severity: medium
+    benchmark: "ASVS 5.0 12.1.2; BSI TR-02102-2 §3.2.3; Mozilla intermediate"
+    verify: "testssl.sh check 'PFS' reports no forward-secret key exchange (no (EC)DHE)"
+  - id: server_cipher_order
+    enabled: true
+    severity: low
+    benchmark: "ASVS 5.0 12.1.2 (strongest suites preferred); OWASP TLS Cheat Sheet"
+    verify: "testssl.sh check 'server_cipher_order' reports client cipher order used instead of server preference"
+  # sweep's own aggregation of testssl 'cipher-*' CBC entries (replaces the
+  # old extractCBC python block). Toggle off if the baseline accepts CBC.
+  - id: cbc-ciphers-supported
+    enabled: true
+    severity: medium
+    benchmark: "ASVS 5.0 11.3.2; BSI TR-02102-2 §3.2.2; OWASP Top10-2021 A02 (CBC: LUCKY13/SWEET32 class)"
+    verify: "sweep aggregates all testssl.sh 'cipher-*' findings whose name contains CBC into one finding"
+  # annotation-only rule: tag every remaining cipher-suite finding with the
+  # benchmark without changing its tool-reported severity
+  - id: "cipher-*"
+    enabled: true
+    benchmark: "ASVS 5.0 12.1.2, 11.3.1-11.3.2; BSI TR-02102-2 §3.2.2; Mozilla ssl-config"
+    verify: "testssl.sh 'cipher-tls12'/'cipher-tls13' and per-cipher 'cipher-*' entries"
+  - id: accepted-ciphers
+    enabled: true
+    benchmark: "ASVS 5.0 12.1.2"
+    verify: "sslscan counts all ciphers with status=accepted"
+
+  # ------------------------------------------------------------------
+  # 4. Certificates & PKI
+  #    ASVS 5.0 12.2.2 (publicly trusted certs, L1), 12.1.4 (OCSP stapling, L3),
+  #    11.2.3 (min 128-bit security: RSA >= 3072 / ECC >= 256), 11.6.1,
+  #    BSI TR-02102-2 §4, PCI DSS v4.0 4.2.1
+  # ------------------------------------------------------------------
+  - id: "cert-*"
+    enabled: true
+    benchmark: "ASVS 5.0 12.2.2, 11.2.3, 11.6.1; BSI TR-02102-2 §4; PCI DSS v4.0 4.2.1"
+    verify: "testssl.sh certificate checks 'cert-*' (chain of trust, hostname match, expiry, signature algorithm, key size)"
+  - id: ocsp_stapling
+    enabled: true
+    benchmark: "ASVS 5.0 12.1.4 (L3); BSI TR-02102-2 §4.4"
+    verify: "testssl.sh check 'ocsp_stapling' reports OCSP stapling not offered"
+
+  # ------------------------------------------------------------------
+  # 5. HTTP-layer transport hardening on TLS ports
+  # ------------------------------------------------------------------
+  - id: HSTS
+    enabled: true
+    severity: low
+    benchmark: "OWASP Secure Headers Project; ASVS 5.0 V3 (HTTP security headers); OWASP Top10-2021 A05"
+    verify: "testssl.sh check 'HSTS' reports Strict-Transport-Security missing on HTTPS"
+
+  # ------------------------------------------------------------------
+  # 6. Attack-surface inventory (nmap open ports) — kept as info
+  # ------------------------------------------------------------------
+  - id: "tcp-port-*"
+    enabled: true
+    benchmark: "CIS Controls v8.1 4.1 (asset inventory); internal attack-surface map"
+    verify: "nmap -p- open TCP ports (syn stage), rendered as tcp-port-<n>"
+  - id: "udp-port-*"
+    enabled: true
+    benchmark: "CIS Controls v8.1 4.1 (asset inventory); internal attack-surface map"
+    verify: "nmap --top-ports 1000 UDP scan (udp stage, root only), rendered as udp-port-<n>"
+
+  # ------------------------------------------------------------------
+  # Examples: tighten or relax without touching code
+  # - id: cbc-ciphers-supported
+  #   enabled: false            # baseline accepts CBC
+  # - id: "cert-*"
+  #   severity: high            # every certificate issue is high
+  # defaults:
+  #   min_severity: low         # also store info-level results
+  # ------------------------------------------------------------------
