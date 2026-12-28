@@ -1,15 +1,11 @@
-# Demo tape for the README preview: the interactive setup form, then the
-# findings of a stored run. Render from the repo root with:
+# Demo tape for the README preview: one interactive run, from the setup form
+# through the live scan to the findings summary. Render from the repo root:
 #
 #     make && vhs assets/demo.tape
 #
-# The shell runs in a throwaway user+network namespace (unshare -rn) so the
-# form only lists `lo` instead of the recording host's interfaces and
-# addresses; being "root" there also skips the not-root warning.
-#
-# The scan itself is not shown (minutes, needs a live target). assets/demo-run
-# holds the findings of a real run against a deliberately weak local TLS
-# server (nginx with TLS 1.0/1.1 enabled), so the report is deterministic.
+# The target is a deliberately weak local TLS server; assets/demo-setup.sh
+# starts it inside a throwaway namespace so nothing of the recording host
+# (interfaces, addresses) shows up and no third-party host is scanned.
 Output assets/demo.gif
 Set Theme "Dracula"
 Set Width 1000
@@ -20,19 +16,14 @@ Set Framerate 24
 Set PlaybackSpeed 1
 
 Hide
-Type 'export PATH="$PWD/bin:$PATH"'
+Type "exec unshare -rnm sh assets/demo-setup.sh"
 Enter
-Type "exec unshare -rn sh -c 'ip link set lo up; exec bash'"
-Enter
-Sleep 0.5s
-Type 'export PS1="> "'
-Enter
+Sleep 2s
 Type "clear"
 Enter
 Show
 
-# Interactive flow, prefilled from flags.
-Type "sweep --customer acme --domain app.example.com"
+Type "sweep --customer acme --domain app.example.com --stages syn,deep,ssl --root /tmp/demo"
 Enter
 Sleep 1.5s
 
@@ -41,19 +32,17 @@ Enter
 Enter
 Enter
 Enter
-Sleep 0.5s
+Sleep 1s
 
-# Page 2 (scan settings): linger on the stage selection, then stop before
-# the scan would start.
-Sleep 2s
-Ctrl+C
-Sleep 0.3s
-Hide
-Type "clear"
+# Page 2 (scan settings): linger on the stages, then accept.
+Sleep 1.5s
 Enter
-Show
+Enter
+Enter
+Enter
+Sleep 1s
 
-# Findings of a finished run.
-Type "sweep report --run assets/demo-run --json /tmp/sweep-demo-report.json"
+# Address confirmation, then the scan runs and prints its summary.
 Enter
-Sleep 4.5s
+Wait+Screen@120s /Run directory/
+Sleep 4s
